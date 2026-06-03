@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Trang chủ – Website sức khỏe {% endblock %}
+{% block content %}
+<div class="home-wrap">
+  <div class="home-card">
+    <div class="home-avatar">{{ user.name[0].upper() }}</div>
+    <h2 class="home-hello">Xin chào, <strong>{{ user.name }}</strong> 👋</h2>
+    <p class="home-sub">Đăng nhập thành công vào Website sức khỏe</p>
+    <div class="home-stats">
+      <div class="hs"><span class="hs-v">{{ user.age }}</span><span class="hs-l">Tuổi</span></div>
+      <div class="hs"><span class="hs-v">{{ user.height }} cm</span><span class="hs-l">Chiều cao</span></div>
+      <div class="hs"><span class="hs-v">{{ user.weight }} kg</span><span class="hs-l">Cân nặng</span></div>
+      <div class="hs"><span class="hs-v" style="color:{% if bmi<18.5 %}#60a5fa{% elif bmi<25 %}#34d399{% elif bmi<30 %}#fbbf24{% else %}#f87171{% endif %}">{{ bmi }}</span><span class="hs-l">BMI</span></div>
+      <div class="hs"><span class="hs-v">{{ user.sleep_hours }}h</span><span class="hs-l">Ngủ / đêm</span></div>
+      <div class="hs"><span class="hs-v">{% if user.stressed %}😰{% else %}😊{% endif %}</span><span class="hs-l">Căng thẳng</span></div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn-logout">Đăng xuất</a>
+  </div>
+</div>
+{% endblock %}

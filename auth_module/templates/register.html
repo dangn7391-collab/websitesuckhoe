@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Đăng ký – Website sức khỏe{% endblock %}
+{% block content %}
+<div class="auth-container auth-container--register">
+
+  <!-- LEFT PANEL -->
+  <div class="panel panel-left">
+    <div class="brand">
+      <div class="brand-logo">💟</div>
+      <span class="brand-name">Website sức khỏe</span>
+    </div>
+    <div class="panel-body">
+      <h1 class="panel-title">Bắt đầu<br>hành trình 🌱</h1>
+      <p class="panel-desc">Chỉ cần vài bước để có một hồ sơ sức khỏe cá nhân đầy đủ.</p>
+      <ul class="step-list">
+        <li class="step-item"><span class="step-num">01</span><span>Thông tin cá nhân</span></li>
+        <li class="step-item"><span class="step-num">02</span><span>Chỉ số sức khỏe</span></li>
+        <li class="step-item"><span class="step-num">03</span><span>Tạo tài khoản</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: FORM -->
+  <div class="panel panel-right panel-right--scroll">
+    <div class="form-card form-card--register">
+      <h2 class="form-title">Tạo tài khoản mới</h2>
+      <p class="form-sub">Điền đầy đủ thông tin để tạo hồ sơ sức khỏe</p>
+
+      {% if errors %}
+      <div class="alert alert-error">
+        <strong>⚠ Vui lòng kiểm tra lại:</strong>
+        <ul class="error-list">
+          {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" novalidate id="regForm">
+
+        <!-- SECTION 1: Personal info -->
+        <div class="form-section">
+          <div class="section-tag">👤 Thông tin cá nhân</div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="name">Họ và tên *</label>
+              <input id="name" type="text" name="name"
+                     value="{{ form.get('name','') }}"
+                     class="field-input" placeholder="Nguyễn Văn A" required>
+            </div>
+            <div class="field field--sm">
+              <label class="field-label" for="age">Tuổi *</label>
+              <input id="age" type="number" name="age"
+                     value="{{ form.get('age','') }}"
+                     class="field-input" placeholder="25" min="1" max="120" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Health metrics -->
+        <div class="form-section">
+          <div class="section-tag">⚕️ Chỉ số sức khỏe</div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="height">
+                Chiều cao *
+                <span class="field-unit">cm</span>
+              </label>
+              <div class="input-wrap">
+                <span class="input-icon">📏</span>
+                <input id="height" type="number" name="height"
+                       value="{{ form.get('height','') }}"
+                       class="field-input" placeholder="170" step="0.1" required
+                       oninput="calcBMI()">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="weight">
+                Cân nặng *
+                <span class="field-unit">kg</span>
+              </label>
+              <div class="input-wrap">
+                <span class="input-icon">⚖️</span>
+                <input id="weight" type="number" name="weight"
+                       value="{{ form.get('weight','') }}"
+                       class="field-input" placeholder="65" step="0.1" required
+                       oninput="calcBMI()">
+              </div>
+            </div>
+          </div>
+
+          <!-- BMI preview -->
+          <div class="bmi-preview" id="bmiPreview" style="display:none">
+            <span class="bmi-label">BMI của bạn:</span>
+            <span class="bmi-val" id="bmiVal">—</span>
+            <span class="bmi-status" id="bmiStatus"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="sleep_hours">
+                Giờ ngủ mỗi đêm *
+                <span class="field-unit">giờ</span>
+              </label>
+              <div class="sleep-wrap">
+                <input id="sleep_hours" type="range" name="sleep_hours"
+                       value="{{ form.get('sleep_hours', 7) }}"
+                       min="0" max="24" step="0.5"
+                       oninput="updateSleep(this.value)">
+                <span class="sleep-display" id="sleepDisplay">{{ form.get('sleep_hours', 7) }}h</span>
+              </div>
+              <div class="sleep-hint" id="sleepHint"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Bạn có hay bị căng thẳng không? *</label>
+            <div class="stress-options">
+              <label class="stress-opt {% if form.get('stressed')=='yes' %}stress-opt--active{% endif %}" id="stressYes">
+                <input type="radio" name="stressed" value="yes"
+                       {% if form.get('stressed')=='yes' %}checked{% endif %}
+                       onchange="toggleStress(this)">
+                <span class="stress-emoji">😰</span>
+                <span class="stress-text">Có, thường xuyên</span>
+              </label>
+              <label class="stress-opt {% if form.get('stressed','no')=='no' %}stress-opt--active{% endif %}" id="stressNo">
+                <input type="radio" name="stressed" value="no"
+                       {% if form.get('stressed','no')=='no' %}checked{% endif %}
+                       onchange="toggleStress(this)">
+                <span class="stress-emoji">😊</span>
+                <span class="stress-text">Không, bình thường</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Account -->
+        <div class="form-section">
+          <div class="section-tag">🔑 Tài khoản</div>
+          <div class="field">
+            <label class="field-label" for="username">Tên đăng nhập *</label>
+            <div class="input-wrap">
+              <span class="input-icon">@</span>
+              <input id="username" type="text" name="username"
+                     value="{{ form.get('username','') }}"
+                     class="field-input" placeholder="username123" required>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="email">Email *</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉</span>
+              <input id="email" type="email" name="email"
+                     value="{{ form.get('email','') }}"
+                     class="field-input" placeholder="you@email.com" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="password">Mật khẩu *</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input id="password" type="password" name="password"
+                       class="field-input" placeholder="Tối thiểu 6 ký tự"
+                       oninput="checkPwStrength(this.value)" required>
+                <button type="button" class="toggle-pw" onclick="togglePw('password',this)" aria-label="Hiện mật khẩu">
+                  <span>👁</span>
+                </button>
+              </div>
+              <div class="pw-strength">
+                <div class="pw-bar"><div id="pwBar" class="pw-fill"></div></div>
+                <span id="pwLabel" class="pw-label"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="confirm_password">Xác nhận mật khẩu *</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input id="confirm_password" type="password" name="confirm_password"
+                       class="field-input" placeholder="Nhập lại mật khẩu"
+                       oninput="checkPwMatch()" required>
+                <button type="button" class="toggle-pw" onclick="togglePw('confirm_password',this)" aria-label="Hiện mật khẩu">
+                  <span>👁</span>
+                </button>
+              </div>
+              <span id="matchMsg" class="match-msg"></span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          Tạo tài khoản
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+
+      <p class="switch-link">
+        Đã có tài khoản?
+        <a href="{{ url_for('login') }}">Đăng nhập</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
