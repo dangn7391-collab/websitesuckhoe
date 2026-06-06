@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+
+{% block body %}
+<div class="card">
+  <h1>👋 Chào mừng</h1>
+  <p class="subtitle">Đăng nhập để tiếp tục</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="alert alert-{{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Tên đăng nhập hoặc Email</label>
+      <input type="text" name="username" required autofocus placeholder="username hoặc email@..." />
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" name="password" required placeholder="••••••" />
+    </div>
+    <button class="btn" type="submit">Đăng nhập</button>
+  </form>
+
+  <div class="link-row">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></div>
+</div>
+{% endblock %}

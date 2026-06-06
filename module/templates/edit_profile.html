@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Chỉnh sửa hồ sơ{% endblock %}
+
+{% block body %}
+<style>
+  body { align-items: flex-start; padding: 2rem 1.5rem; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: .4rem;
+    color: var(--muted); font-size: .85rem; text-decoration: none;
+    margin-bottom: 1.25rem;
+    transition: color .2s;
+  }
+  .back-link:hover { color: var(--text); }
+
+  .section-title {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); font-weight: 600; margin-bottom: .75rem;
+  }
+
+  .password-toggle {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: .5rem; padding: .75rem 1rem;
+    margin-bottom: 1rem; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .9rem; color: var(--muted); transition: border-color .2s;
+    user-select: none;
+  }
+  .password-toggle:hover { border-color: var(--green); color: var(--text); }
+  .password-section { display: none; }
+  .password-section.open { display: block; }
+
+  .chevron { transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+</style>
+
+<div class="card wide" style="max-width:560px;margin:0 auto;">
+  <a href="{{ url_for('home') }}" class="back-link">← Quay lại trang chủ</a>
+
+  <h1>✏️ Chỉnh sửa hồ sơ</h1>
+  <p class="subtitle">Cập nhật thông tin cá nhân của bạn</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="alert alert-{{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if errors %}
+    <div class="alert alert-error">
+      <ul class="errors-list">
+        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="POST">
+
+    <!-- Thông tin cá nhân -->
+    <p class="section-title">Thông tin cá nhân</p>
+
+    <div class="form-group">
+      <label>Họ và tên</label>
+      <input type="text" name="name" value="{{ user.name }}" required placeholder="Nguyễn Văn A" />
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Tuổi</label>
+        <input type="number" name="age" value="{{ user.age }}" min="1" max="100" required placeholder="25" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" value="{{ user.email }}" required placeholder="email@example.com" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Chiều cao (cm)</label>
+        <input type="number" step="0.1" name="height" value="{{ user.height }}" required placeholder="170" />
+      </div>
+      <div class="form-group">
+        <label>Cân nặng (kg)</label>
+        <input type="number" step="0.1" name="weight" value="{{ user.weight }}" required placeholder="60" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Giờ ngủ / đêm</label>
+        <input type="number" step="0.5" name="sleep_hours" value="{{ user.sleep_hours }}" required placeholder="7" />
+      </div>
+      <div class="form-group">
+        <label>Căng thẳng?</label>
+        <select name="stressed">
+          <option value="no"  {% if not user.stressed %}selected{% endif %}>Không</option>
+          <option value="yes" {% if user.stressed %}selected{% endif %}>Có</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- Đổi mật khẩu (ẩn/hiện) -->
+    <div class="password-toggle" id="pwToggle" onclick="togglePassword()">
+      <span>🔒 Đổi mật khẩu <span style="font-size:.75rem;">(tuỳ chọn)</span></span>
+      <svg class="chevron" id="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+
+    <div class="password-section" id="pwSection">
+      <div class="form-group">
+        <label>Mật khẩu hiện tại</label>
+        <input type="password" name="current_password" placeholder="••••••" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Mật khẩu mới</label>
+          <input type="password" name="new_password" placeholder="••••••" />
+        </div>
+        <div class="form-group">
+          <label>Xác nhận mật khẩu mới</label>
+          <input type="password" name="confirm_password" placeholder="••••••" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" type="submit">💾 Lưu thay đổi</button>
+  </form>
+</div>
+
+<script>
+  // Auto-open password section if there were password-related errors
+  const errors = {{ errors | tojson }};
+  const pwErrors = ['Mật khẩu hiện tại không đúng', 'Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu',
+                    'Mật khẩu mới phải có ít nhất 6 ký tự', 'Mật khẩu xác nhận không khớp'];
+  if (errors.some(e => pwErrors.includes(e))) {
+    document.getElementById('pwSection').classList.add('open');
+    document.getElementById('chevron').classList.add('open');
+  }
+
+  function togglePassword() {
+    const section = document.getElementById('pwSection');
+    const chevron = document.getElementById('chevron');
+    section.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+</script>
+{% endblock %}

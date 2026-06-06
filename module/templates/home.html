@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+
+{% block body %}
+<style>
+  body { align-items: flex-start; padding: 2rem 1.5rem; }
+  .dashboard { width: 100%; max-width: 620px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; }
+  .topbar h1 { font-size: 1.4rem; }
+  .logout { color: var(--muted); font-size: .85rem; text-decoration: none; border: 1px solid var(--border); padding: .35rem .75rem; border-radius: .5rem; transition: all .2s; }
+  .logout:hover { border-color: var(--red); color: var(--red); }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.25rem; }
+  .stat-card .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .4rem; }
+  .stat-card .value { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+  .stat-card .unit { font-size: .8rem; color: var(--muted); margin-left: .2rem; }
+
+  .bmi-card { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .bmi-card .row { display: flex; justify-content: space-between; align-items: center; }
+  .bmi-number { font-size: 2.4rem; font-weight: 700; }
+  .bmi-tag { padding: .3rem .75rem; border-radius: 2rem; font-size: .8rem; font-weight: 600; }
+  .bmi-under  { background: rgba(251,191,36,.15); color: #fbbf24; }
+  .bmi-normal { background: rgba(34,197,94,.15);  color: var(--green); }
+  .bmi-over   { background: rgba(251,146,60,.15); color: #fb923c; }
+  .bmi-obese  { background: rgba(248,113,113,.15);color: var(--red); }
+
+  .info-card { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.25rem; }
+  .info-row  { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--muted); }
+</style>
+
+<div class="dashboard">
+  <div class="topbar">
+    <h1>👤 {{ user.name }}</h1>
+    <div style="display:flex;gap:.5rem;align-items:center;">
+      <a href="{{ url_for('edit_profile') }}" class="logout" style="border-color:var(--border);color:var(--muted);">✏️ Sửa hồ sơ</a>
+      <a href="{{ url_for('logout') }}" class="logout">Đăng xuất</a>
+    </div>
+  </div>
+
+  <!-- BMI -->
+  {% set bmi_class = 'bmi-under' if bmi < 18.5 else ('bmi-normal' if bmi < 25 else ('bmi-over' if bmi < 30 else 'bmi-obese')) %}
+  {% set bmi_label = 'Thiếu cân' if bmi < 18.5 else ('Bình thường' if bmi < 25 else ('Thừa cân' if bmi < 30 else 'Béo phì')) %}
+  <div class="bmi-card">
+    <div class="label" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.6rem;">Chỉ số BMI</div>
+    <div class="row">
+      <div class="bmi-number">{{ bmi }}</div>
+      <span class="bmi-tag {{ bmi_class }}">{{ bmi_label }}</span>
+    </div>
+  </div>
+<div style="display:flex; gap:.75rem; margin-bottom:1.25rem;">
+
+  <a href="{{ url_for('survey') }}"
+     style="
+        flex:1;
+        text-align:center;
+        background:#22c55e;
+        color:white;
+        text-decoration:none;
+        padding:.85rem;
+        border-radius:.75rem;
+        font-weight:600;
+     ">
+      📋 Khảo sát sức khỏe
+  </a>
+
+  <a href="{{ url_for('history') }}"
+     style="
+        flex:1;
+        text-align:center;
+        background:#3b82f6;
+        color:white;
+        text-decoration:none;
+        padding:.85rem;
+        border-radius:.75rem;
+        font-weight:600;
+     ">
+      📈 Lịch sử khảo sát
+  </a>
+
+</div>
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Cân nặng</div>
+      <div class="value">{{ user.weight }}<span class="unit">kg</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Chiều cao</div>
+      <div class="value">{{ user.height }}<span class="unit">cm</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Giờ ngủ</div>
+      <div class="value">{{ user.sleep_hours }}<span class="unit">h</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Căng thẳng</div>
+      <div class="value" style="font-size:1.1rem;padding-top:.4rem;">{{ '😟 Có' if user.stressed else '😊 Không' }}</div>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="info-card">
+    <div class="info-row"><span class="k">Tên đăng nhập</span><span>{{ user.username }}</span></div>
+    <div class="info-row"><span class="k">Email</span><span>{{ user.email }}</span></div>
+    <div class="info-row"><span class="k">Tuổi</span><span>{{ user.age }}</span></div>
+  </div>
+</div>
+{% endblock %}

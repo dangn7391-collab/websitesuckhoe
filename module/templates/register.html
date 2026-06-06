@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký{% endblock %}
+
+{% block body %}
+<div class="card wide">
+  <h1>📋 Tạo tài khoản</h1>
+  <p class="subtitle">Điền đầy đủ thông tin để bắt đầu</p>
+
+  {% if errors %}
+    <div class="alert alert-error">
+      <ul class="errors-list">
+        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="POST">
+    <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.75rem;font-weight:600;">Thông tin cá nhân</p>
+
+    <div class="form-group">
+      <label>Họ và tên</label>
+      <input type="text" name="name" value="{{ form.get('name','') }}" required placeholder="Nguyễn Văn A" />
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Tuổi</label>
+        <input type="number" name="age" value="{{ form.get('age','') }}" min="1" max="100" required placeholder="25" />
+      </div>
+      <div class="form-group">
+        <label>Giới tính</label>
+        <select name="gender">
+          <option value="">-- Chọn --</option>
+          <option value="male"   {% if form.get('gender')=='male'   %}selected{% endif %}>Nam</option>
+          <option value="female" {% if form.get('gender')=='female' %}selected{% endif %}>Nữ</option>
+          <option value="other"  {% if form.get('gender')=='other'  %}selected{% endif %}>Khác</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Chiều cao (cm)</label>
+        <input type="number" step="0.1" name="height" value="{{ form.get('height','') }}" required placeholder="170" />
+      </div>
+      <div class="form-group">
+        <label>Cân nặng (kg)</label>
+        <input type="number" step="0.1" name="weight" value="{{ form.get('weight','') }}" required placeholder="60" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Giờ ngủ / đêm</label>
+        <input type="number" step="0.5" name="sleep_hours" value="{{ form.get('sleep_hours','') }}" required placeholder="7" />
+      </div>
+      <div class="form-group">
+        <label>Căng thẳng?</label>
+        <select name="stressed">
+          <option value="no"  {% if form.get('stressed','no')=='no'  %}selected{% endif %}>Không</option>
+          <option value="yes" {% if form.get('stressed')=='yes' %}selected{% endif %}>Có</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+    <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.75rem;font-weight:600;">Thông tin tài khoản</p>
+
+    <div class="form-group">
+      <label>Tên đăng nhập</label>
+      <input type="text" name="username" value="{{ form.get('username','') }}" required placeholder="ten_dang_nhap" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" value="{{ form.get('email','') }}" required placeholder="email@example.com" />
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" name="password" required placeholder="••••••" />
+      </div>
+      <div class="form-group">
+        <label>Xác nhận mật khẩu</label>
+        <input type="password" name="confirm_password" required placeholder="••••••" />
+      </div>
+    </div>
+
+    <button class="btn" type="submit">Tạo tài khoản</button>
+  </form>
+
+  <div class="link-row">Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></div>
+</div>
+{% endblock %}
